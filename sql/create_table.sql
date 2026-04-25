@@ -71,4 +71,3 @@ use interview_platform;
       updateTime     datetime default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '更新时间',
       UNIQUE (questionBankId, questionId)
   ) comment '题库题目' collate = utf8mb4_unicode_ci;
-

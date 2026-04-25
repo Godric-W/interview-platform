@@ -2,6 +2,10 @@ package com.god.interview.mapper;
 
 import com.god.interview.model.entity.Question;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.Date;
+import java.util.List;
 
 /**
 * @author user
@@ -10,9 +14,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 * @Entity com.god.interview.model.entity.Question
 */
 public interface QuestionMapper extends BaseMapper<Question> {
-
+    @Select("select * from question where updateTime >= #{minUpdateTime}")
+    List<Question> listQuestionWithDelete(Date minUpdateTime);
 }
-
-
-
-
