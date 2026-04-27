@@ -83,7 +83,7 @@ public class HotKeyCacheAspect {
                 // 这个对象没有 getId 方法，物理跳过，找下一个
             }
         }
-        return "0"; // 实在找不到的物理保底
+        return null; // 实在找不到的物理保底
     }
 
     /**
