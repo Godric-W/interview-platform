@@ -48,6 +48,11 @@ public class QuestionEsDTO implements Serializable {
     private List<String> tags;
 
     /**
+     * 题库id列表
+     */
+    private List<Long> questionBankIds;
+
+    /**
      * 创建用户 id
      */
     private Long userId;
@@ -91,7 +96,7 @@ public class QuestionEsDTO implements Serializable {
         BeanUtils.copyProperties(question, questionEsDTO);
         String tagsStr = question.getTags();
         if (StringUtils.isNotBlank(tagsStr)) {
-            questionEsDTO.setTags(JSONUtil.toList(tagsStr, String.class));
+            questionEsDTO.setTags(JSONUtil.toList(JSONUtil.parseArray(tagsStr), String.class));
         }
         return questionEsDTO;
     }

@@ -2,6 +2,7 @@ package com.god.interview.common;
 
 import java.io.Serializable;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * 通用返回类
@@ -11,6 +12,7 @@ import lombok.Data;
  * 
  */
 @Data
+@NoArgsConstructor
 public class BaseResponse<T> implements Serializable {
 
     private int code;

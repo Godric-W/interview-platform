@@ -31,6 +31,9 @@
       "userId": {
         "type": "long"
       },
+      "questionBankIds": {
+        "type": "long"
+      },
       "editTime": {
         "type": "date",
         "format": "yyyy-MM-dd HH:mm:ss"
@@ -44,7 +47,7 @@
         "format": "yyyy-MM-dd HH:mm:ss"
       },
       "isDelete": {
-        "type": "keyword"
+        "type": "integer"
       }
     }
   }

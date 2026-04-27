@@ -11,14 +11,13 @@ import com.god.interview.common.ResultUtils;
 import com.god.interview.constant.UserConstant;
 import com.god.interview.exception.BusinessException;
 import com.god.interview.exception.ThrowUtils;
-import com.god.interview.model.dto.questionBankQuestion.QuestionBankQuestionAddRequest;
-import com.god.interview.model.dto.questionBankQuestion.QuestionBankQuestionQueryRequest;
-import com.god.interview.model.dto.questionBankQuestion.QuestionBankQuestionRemoveRequest;
-import com.god.interview.model.dto.questionBankQuestion.QuestionBankQuestionUpdateRequest;
+import com.god.interview.model.dto.question.QuestionBatchDeleteRequest;
+import com.god.interview.model.dto.questionBankQuestion.*;
 import com.god.interview.model.entity.QuestionBankQuestion;
 import com.god.interview.model.entity.User;
 import com.god.interview.model.vo.QuestionBankQuestionVO;
 import com.god.interview.service.QuestionBankQuestionService;
+import com.god.interview.service.QuestionService;
 import com.god.interview.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -26,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
  * 题库题目关联接口
@@ -43,6 +43,9 @@ public class QuestionBankQuestionController {
 
     @Resource
     private UserService userService;
+
+    @Resource
+    private QuestionService questionService;
 
     // region 增删改查
 
@@ -213,6 +216,35 @@ public class QuestionBankQuestionController {
     ) {
         boolean result = questionBankQuestionService.removeQuestionBankQuestion(questionBankQuestionRemoveRequest);
         return ResultUtils.success(result);
+    }
+
+    /**
+     * 从题库中批量删除题目
+     * @param questionBankQuestionBatchRemoveRequest
+     * @param request
+     * @return
+     */
+    @PostMapping("/remove/batch")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+    public BaseResponse<Boolean> batchRemoveQuestionsFromBank(
+            @RequestBody QuestionBankQuestionBatchRemoveRequest questionBankQuestionBatchRemoveRequest,
+            HttpServletRequest request
+    ) {
+        // 参数校验
+        ThrowUtils.throwIf(questionBankQuestionBatchRemoveRequest == null, ErrorCode.PARAMS_ERROR);
+        Long questionBankId = questionBankQuestionBatchRemoveRequest.getQuestionBankId();
+        List<Long> questionIdList = questionBankQuestionBatchRemoveRequest.getQuestionIdList();
+        questionBankQuestionService.batchRemoveQuestionsFromBank(questionIdList, questionBankId);
+        return ResultUtils.success(true);
+    }
+
+    @PostMapping("/delete/batch")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+    public BaseResponse<Boolean> batchDeleteQuestions(@RequestBody QuestionBatchDeleteRequest questionBatchDeleteRequest,
+                                                      HttpServletRequest request) {
+        ThrowUtils.throwIf(questionBatchDeleteRequest == null, ErrorCode.PARAMS_ERROR);
+        questionService.batchDeleteQuestions(questionBatchDeleteRequest.getQuestionIdList());
+        return ResultUtils.success(true);
     }
 
 

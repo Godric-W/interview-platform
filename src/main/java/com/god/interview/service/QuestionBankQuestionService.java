@@ -6,9 +6,11 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.god.interview.model.dto.questionBankQuestion.QuestionBankQuestionQueryRequest;
 import com.god.interview.model.dto.questionBankQuestion.QuestionBankQuestionRemoveRequest;
 import com.god.interview.model.entity.QuestionBankQuestion;
+import com.god.interview.model.entity.User;
 import com.god.interview.model.vo.QuestionBankQuestionVO;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
  * 题库题目关联服务
@@ -52,5 +54,31 @@ public interface QuestionBankQuestionService extends IService<QuestionBankQuesti
      */
     Page<QuestionBankQuestionVO> getQuestionBankQuestionVOPage(Page<QuestionBankQuestion> questionBankQuestionPage, HttpServletRequest request);
 
+    /**
+     * 移除题库中的题目
+     * @param questionBankQuestionRemoveRequest
+     * @return
+     */
     boolean removeQuestionBankQuestion(QuestionBankQuestionRemoveRequest questionBankQuestionRemoveRequest);
+
+    /**
+     * 批量添加题目到题库
+     * @param questionIdList
+     * @param questionBankId
+     * @param loginUser
+     */
+    void batchAddQuestionsToBank(List<Long> questionIdList, Long questionBankId, User loginUser);
+
+    /**
+     * 从题库中批量删除题目
+     * @param questionIdList
+     * @param questionBankId
+     */
+    void batchRemoveQuestionsFromBank(List<Long> questionIdList, Long questionBankId);
+
+    /**
+     * 分批处理[批量添加题目到题库]
+     * @param questionBankQuestions
+     */
+    void batchAddQuestionsToBankInner(List<QuestionBankQuestion> questionBankQuestions);
 }

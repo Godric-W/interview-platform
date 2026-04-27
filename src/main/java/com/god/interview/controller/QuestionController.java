@@ -3,6 +3,7 @@ package com.god.interview.controller;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.god.interview.annotation.AuthCheck;
+import com.god.interview.annotation.HotKeyCache;
 import com.god.interview.common.BaseResponse;
 import com.god.interview.common.DeleteRequest;
 import com.god.interview.common.ErrorCode;
@@ -14,9 +15,11 @@ import com.god.interview.model.dto.question.QuestionAddRequest;
 import com.god.interview.model.dto.question.QuestionEditRequest;
 import com.god.interview.model.dto.question.QuestionQueryRequest;
 import com.god.interview.model.dto.question.QuestionUpdateRequest;
+import com.god.interview.model.dto.questionBankQuestion.QuestionBankQuestionBatchAddRequest;
 import com.god.interview.model.entity.Question;
 import com.god.interview.model.entity.User;
 import com.god.interview.model.vo.QuestionVO;
+import com.god.interview.service.QuestionBankQuestionService;
 import com.god.interview.service.QuestionService;
 import com.god.interview.service.UserService;
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +47,9 @@ public class QuestionController {
 
     @Resource
     private UserService userService;
+
+    @Resource
+    private QuestionBankQuestionService questionBankQuestionService;
 
     // region 增删改查
 
@@ -136,6 +142,7 @@ public class QuestionController {
      * @return
      */
     @GetMapping("/get/vo")
+    @HotKeyCache(prefix = "question:detail:")
     public BaseResponse<QuestionVO> getQuestionVOById(long id, HttpServletRequest request) {
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
         // 查询数据库
@@ -255,6 +262,21 @@ public class QuestionController {
         ThrowUtils.throwIf(size > 200, ErrorCode.PARAMS_ERROR);
         Page<Question> questionPage = questionService.searchFromEs(questionQueryRequest);
         return ResultUtils.success(questionService.getQuestionVOPage(questionPage, request));
+    }
+
+    @PostMapping("/add/batch")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+    public BaseResponse<Boolean> batchAddQuestionsToBank(
+            @RequestBody QuestionBankQuestionBatchAddRequest questionBankQuestionBatchAddRequest,
+            HttpServletRequest request
+    ) {
+        // 参数校验
+        ThrowUtils.throwIf(questionBankQuestionBatchAddRequest == null, ErrorCode.PARAMS_ERROR);
+        User loginUser = userService.getLoginUser(request);
+        Long questionBankId = questionBankQuestionBatchAddRequest.getQuestionBankId();
+        List<Long> questionIdList = questionBankQuestionBatchAddRequest.getQuestionIdList();
+        questionBankQuestionService.batchAddQuestionsToBank(questionIdList, questionBankId, loginUser);
+        return ResultUtils.success(true);
     }
 
     // endregion

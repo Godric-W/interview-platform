@@ -2,6 +2,7 @@ package com.god.interview.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.god.interview.annotation.AuthCheck;
+import com.god.interview.annotation.HotKeyCache;
 import com.god.interview.common.BaseResponse;
 import com.god.interview.common.DeleteRequest;
 import com.god.interview.common.ErrorCode;
@@ -21,6 +22,7 @@ import com.god.interview.model.vo.QuestionBankVO;
 import com.god.interview.service.QuestionBankService;
 import com.god.interview.service.QuestionService;
 import com.god.interview.service.UserService;
+import com.jd.platform.hotkey.client.callback.JdHotKeyStore;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
@@ -139,11 +141,22 @@ public class QuestionBankController {
      * @return
      */
     @GetMapping("/get/vo")
+    @HotKeyCache(prefix = "bank:detail:")
     public BaseResponse<QuestionBankVO> getQuestionBankVOById(QuestionBankQueryRequest questionBankQueryRequest, HttpServletRequest request) {
         ThrowUtils.throwIf(questionBankQueryRequest == null, ErrorCode.PARAMS_ERROR);
         Long id = questionBankQueryRequest.getId();
         boolean needQueryQuestionList = questionBankQueryRequest.isNeedQueryQuestionList();
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
+//        // 生成key
+//        String key = "bank_detail_" + id;
+//        // 如果是热key
+//        if (JdHotKeyStore.isHotKey(key)) {
+//            //从本地缓存中获取缓存值
+//            Object cachedQuestionBankVO = JdHotKeyStore.get(key);
+//            if (cachedQuestionBankVO != null) {
+//                return ResultUtils.success((QuestionBankVO) cachedQuestionBankVO);
+//            }
+//        }
         // 查询数据库
         QuestionBank questionBank = questionBankService.getById(id);
         ThrowUtils.throwIf(questionBank == null, ErrorCode.NOT_FOUND_ERROR);
@@ -156,6 +169,8 @@ public class QuestionBankController {
             Page<Question> questionPage = questionService.listQuestionByPage(questionQueryRequest);
             questionBankVO.setQuestionPage(questionPage);
         }
+        //设置本地缓存(如果是热key)
+        //JdHotKeyStore.smartSet(key, questionBankVO);
         // 获取封装类
         return ResultUtils.success(questionBankVO);
     }
