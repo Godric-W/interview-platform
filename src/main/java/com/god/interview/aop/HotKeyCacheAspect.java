@@ -9,6 +9,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -35,7 +36,7 @@ public class HotKeyCacheAspect {
             return joinPoint.proceed();
         }
 
-        String key = hotKeyCache.prefix() + idValue;
+        String key = hotKeyCache.prefix() + ":" + idValue;
 
         // 2. L1: Hotkey
         if (JdHotKeyStore.isHotKey(key)) {

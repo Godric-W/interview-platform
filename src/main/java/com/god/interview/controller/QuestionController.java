@@ -1,6 +1,7 @@
 package com.god.interview.controller;
 
 import cn.dev33.satoken.annotation.SaCheckRole;
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.csp.sentinel.Entry;
 import com.alibaba.csp.sentinel.EntryType;
@@ -10,6 +11,7 @@ import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.alibaba.csp.sentinel.slots.block.degrade.DegradeException;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.god.interview.annotation.AuthCheck;
+import com.god.interview.annotation.CrawlerDetect;
 import com.god.interview.annotation.HotKeyCache;
 import com.god.interview.common.BaseResponse;
 import com.god.interview.common.DeleteRequest;
@@ -18,6 +20,7 @@ import com.god.interview.common.ResultUtils;
 import com.god.interview.constant.UserConstant;
 import com.god.interview.exception.BusinessException;
 import com.god.interview.exception.ThrowUtils;
+import com.god.interview.manager.CounterManager;
 import com.god.interview.model.dto.question.QuestionAddRequest;
 import com.god.interview.model.dto.question.QuestionEditRequest;
 import com.god.interview.model.dto.question.QuestionQueryRequest;
@@ -39,6 +42,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 题目接口
@@ -53,13 +57,12 @@ public class QuestionController {
 
     @Resource
     private QuestionService questionService;
-
-
     @Resource
     private UserService userService;
-
     @Resource
     private QuestionBankQuestionService questionBankQuestionService;
+    @Resource
+    private CounterManager counterManager;
 
     // region 增删改查
 
@@ -152,7 +155,8 @@ public class QuestionController {
      * @return
      */
     @GetMapping("/get/vo")
-    @HotKeyCache(prefix = "question:detail:")
+    @HotKeyCache(prefix = "question:detail")
+    @CrawlerDetect(warnCount = 10, banCount = 20, key = "user:access")
     public BaseResponse<QuestionVO> getQuestionVOById(long id, HttpServletRequest request) {
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
         // 查询数据库

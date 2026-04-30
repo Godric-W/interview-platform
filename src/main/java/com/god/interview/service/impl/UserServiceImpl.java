@@ -116,6 +116,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             log.info("user login failed, userAccount cannot match userPassword");
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "用户不存在或密码错误");
         }
+        // 检查用户是否被ban
+        if (UserConstant.BAN_ROLE.equals(user.getUserRole())) {
+            log.info("user login failed, userAccount has been banned ");
+            throw new BusinessException(ErrorCode.NO_AUTH_ERROR, "账号已被封禁");
+        }
         // 3. 记录用户的登录态
         //request.getSession().setAttribute(UserConstant.USER_LOGIN_STATE, user);
         //sa-token 登录，并指定设备，同端登录校验

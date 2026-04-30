@@ -146,7 +146,7 @@ public class QuestionBankController {
      * @return
      */
     @GetMapping("/get/vo")
-    @HotKeyCache(prefix = "bank:detail:")
+    @HotKeyCache(prefix = "bank:detail")
     public BaseResponse<QuestionBankVO> getQuestionBankVOById(QuestionBankQueryRequest questionBankQueryRequest, HttpServletRequest request) {
         ThrowUtils.throwIf(questionBankQueryRequest == null, ErrorCode.PARAMS_ERROR);
         Long id = questionBankQueryRequest.getId();
