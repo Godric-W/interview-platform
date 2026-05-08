@@ -12,7 +12,7 @@ import java.util.Map;
 @Slf4j
 public class BlackIpUtils {
 
-    private static BitMapBloomFilter bloomFilter;
+    private static volatile BitMapBloomFilter bloomFilter;
 
     // 判断 ip 是否在黑名单内
     public static boolean isBlackIp(String ip) {
